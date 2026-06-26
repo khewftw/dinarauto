@@ -99,6 +99,14 @@ export function MarkRing(props: IconProps) {
   );
 }
 
+export function Star(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" {...props}>
+      <path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.9l-5.8 3.07 1.1-6.47L2.6 9.35l6.5-.95L12 2.5Z" />
+    </svg>
+  );
+}
+
 /* Social --------------------------------------------------------------- */
 export function YouTube(props: IconProps) {
   return (

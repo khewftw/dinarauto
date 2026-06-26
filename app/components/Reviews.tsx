@@ -3,36 +3,44 @@
 import { useRef, useState, type PointerEvent } from "react";
 import Reveal from "./Reveal";
 import Placeholder, { tones } from "./Placeholder";
-import { ArrowLeft, ArrowRight, Play } from "./icons";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Play, Star } from "./icons";
 
 const REVIEWS = [
   {
     name: "Алексей М.",
     car: "Zeekr X8",
+    rating: 5.0,
     quote: "Заказали Zeekr — приехал за 6 недель, всё прозрачно по цене и срокам.",
     thumb: "/3.jpeg",
     tone: tones.mud,
+    avatar: "linear-gradient(135deg,#8a6a44,#3e2f1f)",
   },
   {
     name: "Дмитрий К.",
     car: "Li Auto L9",
+    rating: 5.0,
     quote: "Полное сопровождение от подбора до постановки на учёт. Рекомендую.",
     thumb: "/1.png",
     tone: tones.dustBrown,
+    avatar: "linear-gradient(135deg,#46523c,#2b2620)",
   },
   {
     name: "Сергей В.",
     car: "BYD Han",
+    rating: 4.9,
     quote: "Детальный фотоотчёт на каждом этапе — чувствуешь контроль процесса.",
     thumb: "/2.png",
     tone: tones.olive,
+    avatar: "linear-gradient(135deg,#5e5a3a,#241d12)",
   },
   {
     name: "Игорь П.",
     car: "Avatr 11",
+    rating: 5.0,
     quote: "Помогли с выбором и растаможкой. Машина уже на учёте — всё чётко.",
     thumb: "/performance.png",
     tone: tones.field,
+    avatar: "linear-gradient(135deg,#6f5538,#241a11)",
   },
 ];
 
@@ -146,8 +154,10 @@ export default function Reviews() {
 type Review = (typeof REVIEWS)[number];
 
 function ReviewCard({ review }: { review: Review }) {
+  const initial = review.name.trim().charAt(0).toUpperCase();
   return (
     <article className="group w-full">
+      {/* vertical clip */}
       <div className="relative aspect-[9/16] overflow-hidden rounded-lg bg-night">
         <Placeholder
           label={`Видео · ${review.name}`}
@@ -170,16 +180,44 @@ function ReviewCard({ review }: { review: Review }) {
         <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-3 py-1 text-[0.62rem] font-medium uppercase tracking-wider text-ink backdrop-blur">
           Видео
         </span>
-        {/* name + car overlaid on the vertical clip */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-4">
-          <p className="text-sm font-semibold text-white">{review.name}</p>
-          <p className="mono text-[0.6rem] uppercase tracking-[0.12em] text-white/70">
-            {review.car}
-          </p>
+        {/* car model + details button on the clip */}
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-3.5">
+          <p className="text-sm font-semibold text-white">{review.car}</p>
+          <a
+            href="#catalog"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-wider text-ink transition-colors hover:bg-white"
+          >
+            Подробнее
+            <ArrowUpRight width={12} height={12} />
+          </a>
         </div>
       </div>
 
-      <p className="mt-4 text-[0.84rem] leading-relaxed text-[var(--muted-2)]">
+      {/* profile row */}
+      <div className="mt-4 flex items-center gap-3">
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+          style={{ background: review.avatar }}
+          aria-hidden
+        >
+          {initial}
+        </span>
+        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+          {review.name}
+        </p>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="flex items-center gap-0.5 text-[#f5b301]">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} width={13} height={13} />
+            ))}
+          </span>
+          <span className="text-[0.78rem] font-semibold text-ink">
+            {review.rating.toFixed(1)}
+          </span>
+        </div>
+      </div>
+
+      <p className="mt-3 text-[0.84rem] leading-relaxed text-[var(--muted-2)]">
         {review.quote}
       </p>
     </article>

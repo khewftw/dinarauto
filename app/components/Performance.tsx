@@ -9,6 +9,7 @@ type Stat = { value: string; unit: string; label: string };
 type Car = {
   name: string;
   subtitle: string;
+  delivery: string;
   href: string;
   bg: string;
   video: string;
@@ -21,6 +22,7 @@ const CARS: Car[] = [
   {
     name: "Zeekr 8X",
     subtitle: "Электрокроссовер для любого бездорожья",
+    delivery: "Доставка 4–6 недель",
     href: "#catalog",
     bg: "/performance.png",
     video: "/performance.png",
@@ -35,6 +37,7 @@ const CARS: Car[] = [
   {
     name: "Tank 500",
     subtitle: "Рамный внедорожник с запасом хода как у дизеля",
+    delivery: "Доставка 5–7 недель",
     href: "#catalog",
     bg: "/cta.png",
     video: "/cta.png",
@@ -49,6 +52,7 @@ const CARS: Car[] = [
   {
     name: "Avatr 11",
     subtitle: "Технологичный кроссовер с дизайном будущего",
+    delivery: "Доставка 4–6 недель",
     href: "#catalog",
     bg: "/car/avatr.webp",
     video: "/car/avatr.webp",
@@ -211,6 +215,10 @@ function CarSlide({ car }: { car: Car }) {
           </h3>
           <p className="mt-2 text-[0.8rem] leading-relaxed text-white/60">
             {car.subtitle}
+          </p>
+          <p className="mt-3 inline-flex items-center gap-1.5 text-[0.72rem] font-medium text-white/70">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+            {car.delivery}
           </p>
         </div>
         <a
