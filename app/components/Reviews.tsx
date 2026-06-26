@@ -1,0 +1,187 @@
+"use client";
+
+import { useRef, useState, type PointerEvent } from "react";
+import Reveal from "./Reveal";
+import Placeholder, { tones } from "./Placeholder";
+import { ArrowLeft, ArrowRight, Play } from "./icons";
+
+const REVIEWS = [
+  {
+    name: "Алексей М.",
+    car: "Zeekr X8",
+    quote: "Заказали Zeekr — приехал за 6 недель, всё прозрачно по цене и срокам.",
+    thumb: "/3.jpeg",
+    tone: tones.mud,
+  },
+  {
+    name: "Дмитрий К.",
+    car: "Li Auto L9",
+    quote: "Полное сопровождение от подбора до постановки на учёт. Рекомендую.",
+    thumb: "/1.png",
+    tone: tones.dustBrown,
+  },
+  {
+    name: "Сергей В.",
+    car: "BYD Han",
+    quote: "Детальный фотоотчёт на каждом этапе — чувствуешь контроль процесса.",
+    thumb: "/2.png",
+    tone: tones.olive,
+  },
+  {
+    name: "Игорь П.",
+    car: "Avatr 11",
+    quote: "Помогли с выбором и растаможкой. Машина уже на учёте — всё чётко.",
+    thumb: "/performance.png",
+    tone: tones.field,
+  },
+];
+
+export default function Reviews() {
+  const [index, setIndex] = useState(0);
+  const drag = useRef({ active: false, startX: 0, moved: 0 });
+  const [dragX, setDragX] = useState(0);
+
+  const max = REVIEWS.length - 1;
+  const clamp = (n: number) => Math.max(0, Math.min(max, n));
+
+  const onDown = (e: PointerEvent) => {
+    drag.current = { active: true, startX: e.clientX, moved: 0 };
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!drag.current.active) return;
+    drag.current.moved = e.clientX - drag.current.startX;
+    setDragX(drag.current.moved);
+  };
+  const onUp = () => {
+    if (!drag.current.active) return;
+    const dx = drag.current.moved;
+    if (dx < -60) setIndex((i) => clamp(i + 1));
+    else if (dx > 60) setIndex((i) => clamp(i - 1));
+    drag.current.active = false;
+    setDragX(0);
+  };
+
+  return (
+    <section id="reviews" className="bg-paper pb-20 sm:pb-28">
+      <div className="container-x">
+        <div className="flex items-end justify-between gap-6">
+          <Reveal>
+            <p className="eyebrow text-[var(--muted-2)]">Отзывы</p>
+            <h2 className="h-display mt-3 max-w-xl text-3xl text-ink sm:text-4xl lg:text-[2.6rem]">
+              Реальные истории
+              <br className="hidden sm:block" />
+              наших клиентов
+            </h2>
+          </Reveal>
+          <Reveal delay={80} className="hidden sm:block">
+            <p className="max-w-xs text-[0.86rem] leading-relaxed text-[var(--muted-2)]">
+              Видеоотзывы о покупке и доставке автомобилей из Китая под ключ.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="mt-8 flex items-center justify-end gap-2 sm:hidden">
+          <button
+            onClick={() => setIndex((i) => clamp(i - 1))}
+            disabled={index === 0}
+            aria-label="Назад"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] text-ink transition-colors hover:bg-ink hover:text-white disabled:opacity-30"
+          >
+            <ArrowLeft />
+          </button>
+          <button
+            onClick={() => setIndex((i) => clamp(i + 1))}
+            disabled={index === max}
+            aria-label="Вперёд"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] text-ink transition-colors hover:bg-ink hover:text-white disabled:opacity-30"
+          >
+            <ArrowRight />
+          </button>
+        </div>
+      </div>
+
+      {/* desktop grid */}
+      <div className="container-x mt-10 hidden sm:block">
+        <div className="mx-auto grid max-w-[900px] grid-cols-2 gap-5 sm:gap-6 lg:max-w-none lg:grid-cols-4">
+          {REVIEWS.map((r, idx) => (
+            <Reveal key={r.name} delay={idx * 80} className="h-full">
+              <ReviewCard review={r} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      {/* mobile carousel */}
+      <div className="mt-8 overflow-hidden sm:hidden">
+        <div
+          className="grab flex touch-pan-y select-none"
+          style={{
+            paddingInline: "clamp(20px, 5vw, 64px)",
+            transform: `translateX(calc(${-index} * (100vw - 40px) + ${dragX}px))`,
+            transition: drag.current.active
+              ? "none"
+              : "transform 0.7s cubic-bezier(0.22,1,0.36,1)",
+          }}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+        >
+          {REVIEWS.map((r) => (
+            <div
+              key={r.name}
+              className="shrink-0 pr-4"
+              style={{ width: "calc(100vw - 40px)" }}
+            >
+              <ReviewCard review={r} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type Review = (typeof REVIEWS)[number];
+
+function ReviewCard({ review }: { review: Review }) {
+  return (
+    <article className="group w-full">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-lg bg-night">
+        <Placeholder
+          label={`Видео · ${review.name}`}
+          src={review.thumb}
+          tone={review.tone}
+          hideLabel
+          className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.03]"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-black/25 transition-colors duration-300 group-hover:bg-black/15"
+          aria-hidden
+        />
+        <button
+          type="button"
+          aria-label={`Смотреть отзыв · ${review.name}`}
+          className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-ink shadow-lg transition-transform duration-300 hover:scale-110"
+        >
+          <Play />
+        </button>
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-3 py-1 text-[0.62rem] font-medium uppercase tracking-wider text-ink backdrop-blur">
+          Видео
+        </span>
+        {/* name + car overlaid on the vertical clip */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-4">
+          <p className="text-sm font-semibold text-white">{review.name}</p>
+          <p className="mono text-[0.6rem] uppercase tracking-[0.12em] text-white/70">
+            {review.car}
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-4 text-[0.84rem] leading-relaxed text-[var(--muted-2)]">
+        {review.quote}
+      </p>
+    </article>
+  );
+}

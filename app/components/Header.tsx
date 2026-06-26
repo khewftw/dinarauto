@@ -1,0 +1,149 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Logo from "./Logo";
+import { Phone, ArrowUpRight, Telegram, Instagram, VK } from "./icons";
+
+const NAV = [
+  { label: "Каталог", href: "#catalog" },
+  { label: "Как мы работаем", href: "#process" },
+  { label: "О компании", href: "#about" },
+];
+
+const MESSENGERS = [
+  { icon: Telegram, label: "Telegram", href: "#" },
+  { icon: Instagram, label: "Instagram", href: "#" },
+  { icon: VK, label: "VK", href: "#" },
+];
+
+export default function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <header
+      className="fixed inset-x-0 top-0 z-50 transition-colors duration-500"
+      style={{
+        background: scrolled ? "rgba(255,255,255,0.92)" : "transparent",
+        backdropFilter: scrolled ? "blur(10px)" : "none",
+        borderBottom: scrolled ? "1px solid var(--line)" : "1px solid transparent",
+      }}
+    >
+      <div
+        className="container-x flex items-center justify-between"
+        style={{ color: scrolled ? "var(--ink)" : "#fff", height: 64 }}
+      >
+        {/* left nav */}
+        <nav className="hidden md:flex items-center gap-8">
+          {NAV.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="eyebrow opacity-90 hover:opacity-100 transition-opacity relative group"
+            >
+              {item.label}
+              <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-current transition-all duration-300 group-hover:w-full" />
+            </a>
+          ))}
+        </nav>
+
+        {/* burger (mobile) */}
+        <button
+          aria-label="Меню"
+          className="md:hidden flex flex-col gap-1.5 w-7"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span
+            className="h-px w-full bg-current transition-transform duration-300"
+            style={open ? { transform: "translateY(3px) rotate(45deg)" } : undefined}
+          />
+          <span
+            className="h-px w-full bg-current transition-transform duration-300"
+            style={open ? { transform: "translateY(-3px) rotate(-45deg)" } : undefined}
+          />
+        </button>
+
+        {/* centered logo */}
+        <a
+          href="#top"
+          className="absolute left-1/2 -translate-x-1/2"
+          aria-label="chinacar — на главную"
+        >
+          <Logo variant={scrolled ? "dark" : "light"} />
+        </a>
+
+        {/* right cluster */}
+        <div className="flex items-center gap-4 sm:gap-5">
+          <div className="hidden sm:flex items-center gap-2">
+            {MESSENGERS.map(({ icon: Icon, label, href }) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-current/25 opacity-90 transition-all duration-300 hover:scale-105 hover:opacity-100"
+              >
+                <Icon width={20} height={20} />
+              </a>
+            ))}
+          </div>
+          <span
+            className="hidden sm:block h-3 w-px"
+            style={{ background: "currentColor", opacity: 0.4 }}
+          />
+          <a
+            href="#contact"
+            className="flex items-center gap-2 eyebrow opacity-90 hover:opacity-100 transition-opacity border-b border-current pb-0.5"
+          >
+            <Phone />
+            Связаться
+          </a>
+        </div>
+      </div>
+
+      {/* mobile drawer */}
+      <div
+        className="md:hidden overflow-hidden transition-[max-height] duration-500 ease-out"
+        style={{
+          maxHeight: open ? 340 : 0,
+          background: "rgba(11,10,9,0.97)",
+          backdropFilter: "blur(10px)",
+        }}
+      >
+        <nav className="container-x flex flex-col gap-6 py-8 text-white">
+          {NAV.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-between text-2xl font-medium tracking-tight"
+            >
+              {item.label}
+              <ArrowUpRight className="opacity-60" />
+            </a>
+          ))}
+          <a
+            href="#contact"
+            onClick={() => setOpen(false)}
+            className="eyebrow flex items-center gap-2 pt-2 text-white/70"
+          >
+            <Phone /> Связаться
+          </a>
+        </nav>
+      </div>
+    </header>
+  );
+}
