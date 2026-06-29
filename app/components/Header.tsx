@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import { Phone, ArrowUpRight, Telegram, Instagram, VK } from "./icons";
 
 const NAV = [
-  { label: "Каталог", href: "#catalog" },
-  { label: "Как мы работаем", href: "#process" },
-  { label: "О компании", href: "#about" },
+  { label: "Каталог", href: "/catalog" },
+  { label: "Как мы работаем", href: "/#process" },
+  { label: "О компании", href: "/#about" },
 ];
 
 const MESSENGERS = [
@@ -17,15 +18,22 @@ const MESSENGERS = [
 ];
 
 export default function Header() {
+  const pathname = usePathname();
+  // pages other than the home page have a light background at the top, so the
+  // header must render in its solid (dark-on-white) state from the start.
+  const overHero = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
+  const solid = scrolled || !overHero;
+
   useEffect(() => {
+    if (!overHero) return;
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [overHero]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -38,14 +46,14 @@ export default function Header() {
     <header
       className="fixed inset-x-0 top-0 z-50 transition-colors duration-500"
       style={{
-        background: scrolled ? "rgba(255,255,255,0.92)" : "transparent",
-        backdropFilter: scrolled ? "blur(10px)" : "none",
-        borderBottom: scrolled ? "1px solid var(--line)" : "1px solid transparent",
+        background: solid ? "rgba(255,255,255,0.92)" : "transparent",
+        backdropFilter: solid ? "blur(10px)" : "none",
+        borderBottom: solid ? "1px solid var(--line)" : "1px solid transparent",
       }}
     >
       <div
         className="container-x flex items-center justify-between"
-        style={{ color: scrolled ? "var(--ink)" : "#fff", height: 64 }}
+        style={{ color: solid ? "var(--ink)" : "#fff", height: 64 }}
       >
         {/* left nav */}
         <nav className="hidden md:flex items-center gap-8">
@@ -83,7 +91,7 @@ export default function Header() {
           className="absolute left-1/2 -translate-x-1/2"
           aria-label="chinacar — на главную"
         >
-          <Logo variant={scrolled ? "dark" : "light"} />
+          <Logo variant={solid ? "dark" : "light"} />
         </a>
 
         {/* right cluster */}

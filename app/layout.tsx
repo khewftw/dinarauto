@@ -14,10 +14,22 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = "https://chinacar.ru";
+
 export const metadata: Metadata = {
-  title: "chinacar — доставка автомобилей из Китая под ключ",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "chinacar — доставка автомобилей из Китая под ключ",
+    template: "%s — chinacar",
+  },
   description:
     "Подбираем, выкупаем и доставляем автомобили из Китая. Таможня, сертификация и логистика под ключ — вы получаете готовый к учёту автомобиль с гарантией.",
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    siteName: "chinacar",
+    url: SITE_URL,
+  },
 };
 
 export default function RootLayout({

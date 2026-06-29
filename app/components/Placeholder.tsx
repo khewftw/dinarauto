@@ -21,6 +21,8 @@ type Props = {
   objectPosition?: string;
   /** drop the darkening vignette (use for light card photos) */
   flat?: boolean;
+  /** load eagerly with high priority (use for above-the-fold LCP images) */
+  priority?: boolean;
 };
 
 export const tones = {
@@ -48,6 +50,7 @@ export default function Placeholder({
   src,
   objectPosition = "center",
   flat = false,
+  priority = false,
 }: Props) {
   const light = LIGHT.has(tone) || flat;
   const positioned = POSITIONED.test(className);
@@ -72,7 +75,8 @@ export default function Placeholder({
         <img
           src={src}
           alt={label}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition }}

@@ -1,9 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import Reveal from "./Reveal";
 import Placeholder, { tones } from "./Placeholder";
 import { ArrowUpRight } from "./icons";
+import { CARS as CATALOG_CARS } from "../lib/cars";
+
+const SLUG_BY_NAME = new Map(CATALOG_CARS.map((c) => [c.name, c.slug]));
+const slugFor = (name: string) => SLUG_BY_NAME.get(name) ?? "";
 
 type Category = "Электро" | "Гибрид" | "Бензин";
 type Country = "Китай" | "Германия" | "Япония" | "Южная Корея";
@@ -171,9 +176,13 @@ export default function Catalog() {
                         {c.name}
                       </h3>
                     </div>
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-ink transition-colors duration-300 group-hover:bg-ink group-hover:text-white">
+                    <Link
+                      href={`/catalog/${slugFor(c.name)}`}
+                      aria-label={`Подробнее о ${c.name}`}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-ink transition-colors duration-300 group-hover:bg-ink group-hover:text-white"
+                    >
                       <ArrowUpRight />
-                    </span>
+                    </Link>
                   </div>
 
                   <p className="mt-3 text-[0.82rem] font-medium text-[var(--ink-soft)]">
@@ -188,12 +197,12 @@ export default function Catalog() {
 
                   <div className="mt-5 flex items-end justify-between border-t border-[var(--line)] pt-4">
                     <span className="text-base font-bold text-ink">{c.price}</span>
-                    <a
-                      href="#contact"
+                    <Link
+                      href={`/catalog/${slugFor(c.name)}`}
                       className="text-[0.72rem] font-semibold uppercase tracking-wider text-[var(--muted-2)] transition-colors hover:text-ink"
                     >
                       Подробнее
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </Reveal>
@@ -208,10 +217,10 @@ export default function Catalog() {
           </p>
         )}
         <div className="mt-12 flex justify-center">
-          <a href="#contact" className="btn-pill btn-pill--dark">
+          <Link href="/catalog" className="btn-pill btn-pill--dark">
             Смотреть весь каталог
             <ArrowUpRight className="btn-arrow" />
-          </a>
+          </Link>
         </div>
       </div>
     </section>

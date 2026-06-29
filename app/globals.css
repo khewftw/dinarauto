@@ -176,6 +176,44 @@ body {
   transform: none;
 }
 
+/* Dual range slider thumbs — two overlapping inputs share one track,
+   so the inputs ignore pointer events except on their thumbs. */
+.range-thumb {
+  pointer-events: none;
+}
+.range-thumb:focus {
+  outline: none;
+}
+.range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  height: 18px;
+  width: 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.range-thumb:active::-webkit-slider-thumb {
+  border-color: var(--accent);
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  height: 18px;
+  width: 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+.range-thumb::-moz-range-track {
+  background: transparent;
+}
+
 .grab {
   cursor: grab;
 }
