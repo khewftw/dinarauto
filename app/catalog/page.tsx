@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import Breadcrumbs from "../components/Breadcrumbs";
@@ -47,7 +48,9 @@ export default function CatalogPage() {
           </Reveal>
         </section>
 
-        <CatalogView cars={cars} />
+        <Suspense fallback={<div className="container-x py-24 text-center">Загружаем каталог…</div>}>
+          <CatalogView cars={cars} />
+        </Suspense>
       </main>
       <Footer />
     </>

@@ -35,6 +35,24 @@ const STATUS_STYLE: Record<string, string> = {
   "Под заказ": "#868e96",
 };
 
+const getColorFilter = (colorName: string): string => {
+  switch (colorName) {
+    case "Чёрный обсидиан":
+    case "Чёрный оникс":
+      return "brightness(0.3) contrast(1.1) grayscale(0.5)";
+    case "Серый графит":
+    case "Серебристый металлик":
+      return "grayscale(1) brightness(0.8)";
+    case "Синий ультрамарин":
+    case "Тёмно-синий":
+      return "hue-rotate(200deg) saturate(1.4) brightness(0.8)";
+    case "Зелёный изумруд":
+      return "hue-rotate(110deg) saturate(0.7) brightness(0.6)";
+    default:
+      return "none";
+  }
+};
+
 const BENEFITS = [
   { icon: MarkRing, title: "Гарантия", text: "Официальная гарантия и сервисная поддержка" },
   { icon: MarkHex, title: "Кредит", text: "Автокредит от банков-партнёров за 1 день" },
@@ -64,6 +82,7 @@ export default function ProductView({
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [zoom, setZoom] = useState(false);
   const [sent, setSent] = useState(false);
+  const [showSticky, setShowSticky] = useState(false);
 
   const color = car.colors[colorIdx];
   const trim = car.trims[trimIdx];
@@ -112,18 +131,54 @@ export default function ProductView({
     };
   }, [lightbox, gallery.length]);
 
+  // show sticky bottom CTA on scroll
+  useEffect(() => {
+    const onScroll = () => {
+      setShowSticky(window.scrollY > 480);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const openLightbox = (i: number) => {
     setZoom(false);
     setLightbox(i);
   };
 
+  const handlePhoneInput = (e: React.FormEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    let value = input.value.replace(/\D/g, "");
+    if (value.startsWith("7")) value = value.substring(1);
+    if (value.startsWith("8")) value = value.substring(1);
+
+    let formatted = "+7";
+    if (value.length > 0) {
+      formatted += " (" + value.substring(0, 3);
+    }
+    if (value.length > 3) {
+      formatted += ") " + value.substring(3, 6);
+    }
+    if (value.length > 6) {
+      formatted += "-" + value.substring(6, 8);
+    }
+    if (value.length > 8) {
+      formatted += "-" + value.substring(8, 10);
+    }
+    input.value = value.length === 0 ? "" : formatted;
+  };
+
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // payload ready for a backend / CRM — currently mocked
     const data = new FormData(e.currentTarget);
+    const phone = String(data.get("phone"));
+    if (phone.length < 18) {
+      alert("Пожалуйста, введите полный номер телефона в формате +7 (XXX) XXX-XX-XX");
+      return;
+    }
+    // payload ready for a backend / CRM — currently mocked
     const payload = {
       name: data.get("name"),
-      phone: data.get("phone"),
+      phone,
       comment: data.get("comment"),
       car: car.slug,
       configuration: { trim: trim.name, color: color.name, options: selectedOpts.map((o) => o.name) },
@@ -199,6 +254,7 @@ export default function ProductView({
                 flat={!!main.src}
                 priority
                 className="aspect-[16/11] w-full"
+                style={shot === 0 ? { filter: getColorFilter(color.name) } : undefined}
               />
               <span className="absolute right-4 top-4 rounded-full bg-black/45 px-3 py-1.5 text-[0.6rem] font-medium uppercase tracking-wider text-white backdrop-blur transition-colors group-hover:bg-black/70">
                 Увеличить
@@ -271,6 +327,26 @@ export default function ProductView({
               >
                 {car.delivery}
               </span>
+            </div>
+
+            {/* trust badges */}
+            <div className="mt-4 grid grid-cols-2 gap-2 border-b border-[var(--line)] pb-5">
+              {[
+                { icon: MarkRing, title: "Гарантия", text: "Официальный сервис" },
+                { icon: MarkHex, title: "Кредит", text: "Одобрение за 1 день" },
+                { icon: MarkAperture, title: "Лизинг", text: "Физ. и юр. лицам" },
+                { icon: MarkChevrons, title: "Trade-in", text: "Зачет вашего авто" },
+              ].map(({ icon: Icon, title, text }) => (
+                <div key={title} className="flex items-center gap-2.5 rounded-xl border border-[var(--line)] bg-[#fafafa] p-2.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                    <Icon width={12} height={12} />
+                  </span>
+                  <div>
+                    <p className="text-[0.74rem] font-bold text-ink leading-none">{title}</p>
+                    <p className="text-[0.62rem] text-[var(--muted-2)] leading-none mt-1">{text}</p>
+                  </div>
+                </div>
+              ))}
             </div>
 
             {/* quick specs */}
@@ -657,6 +733,7 @@ export default function ProductView({
                       required
                       autoComplete="tel"
                       placeholder="+7 (___) ___-__-__"
+                      onInput={handlePhoneInput}
                       className="rounded-xl border border-white/15 bg-white/[0.04] px-5 py-4 text-sm text-white placeholder:text-white/40 transition-colors focus:border-white/40 focus:bg-white/[0.07] focus:outline-none"
                     />
                   </div>
@@ -753,6 +830,23 @@ export default function ProductView({
           </div>
         </div>
       )}
+
+      {/* Mobile Sticky CTA Bar */}
+      <div
+        className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[var(--line)] p-4 shadow-[0_-8px_30px_rgb(0,0,0,0.06)] flex items-center justify-between sm:hidden transition-transform duration-300"
+        style={{ transform: showSticky ? "translateY(0)" : "translateY(100%)" }}
+      >
+        <div>
+          <p className="text-[0.62rem] uppercase tracking-wider text-[var(--muted)]">Итого</p>
+          <p className="text-[1.1rem] font-extrabold text-ink leading-none mt-0.5">{formatPrice(total)}</p>
+        </div>
+        <a
+          href="#lead"
+          className="rounded-full bg-ink px-6 py-2.5 text-[0.68rem] font-semibold uppercase tracking-wider text-white"
+        >
+          Заявка
+        </a>
+      </div>
     </>
   );
 }

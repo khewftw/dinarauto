@@ -9,7 +9,7 @@ const POINTS = [
 
 export default function Overview() {
   return (
-    <section id="process" className="bg-paper py-20 sm:py-28">
+    <section id="overview" className="bg-paper py-20 sm:py-28">
       <div className="container-x">
         <Reveal as="h2" className="h-display max-w-3xl text-4xl text-ink sm:text-5xl lg:text-[3.4rem]">
           Прозрачно на каждом этапе.

@@ -19,7 +19,7 @@ const STEPS: Step[] = [
     n: 2,
     title: "Заключение договора",
     text: "Согласовываем стоимость автомобиля, его технические данные, прописываем условия в договоре",
-    action: { label: "Скачать образец договора", href: "#" },
+    action: { label: "Скачать образец договора", href: "/dogovor_sample.pdf" },
   },
   {
     n: 3,
@@ -93,6 +93,9 @@ export default function ProcessSteps() {
               {step.action && (
                 <a
                   href={step.action.href}
+                  download={step.action.href.endsWith(".pdf") ? "dogovor_sample.pdf" : undefined}
+                  target={step.action.href.startsWith("http") || step.action.href.endsWith(".pdf") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
                   className="group/link mt-6 inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-wider text-ink transition-colors hover:text-[var(--accent)]"
                 >
                   {step.action.label}

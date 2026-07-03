@@ -5,7 +5,7 @@ import Link from "next/link";
 import Reveal from "./Reveal";
 import Placeholder, { tones } from "./Placeholder";
 import { ArrowUpRight } from "./icons";
-import { CARS as CATALOG_CARS } from "../lib/cars";
+import { CARS as CATALOG_CARS, formatPrice } from "../lib/cars";
 
 const SLUG_BY_NAME = new Map(CATALOG_CARS.map((c) => [c.name, c.slug]));
 const slugFor = (name: string) => SLUG_BY_NAME.get(name) ?? "";
@@ -26,20 +26,35 @@ type Car = {
   tone?: string;
 };
 
-const CARS: Car[] = [
-  { name: "Zeekr X8", brand: "Zeekr", category: "Электро", country: "Китай", spec: "Запас хода 705 км", detail: "416 л.с. · 6 мест · премиум", price: "от 5 500 000 ₽", delivery: "Доставка 4–6 недель", img: "/car/zeekr.webp" },
-  { name: "Xiaomi SU7", brand: "Xiaomi", category: "Электро", country: "Китай", spec: "Запас хода 700 км", detail: "673 л.с. · 0–100 за 2.8 с", price: "от 4 800 000 ₽", delivery: "Доставка 5–7 недель", img: "/car/xiaomi.webp" },
-  { name: "Li Auto L9", brand: "Li Auto", category: "Гибрид", country: "Китай", spec: "6 мест · 1100 км", detail: "Гибрид · полный привод", price: "от 6 900 000 ₽", delivery: "Доставка 4–6 недель", img: "/car/li.webp" },
-  { name: "BYD Han", brand: "BYD", category: "Электро", country: "Китай", spec: "Запас хода 605 км", detail: "517 л.с. · бизнес-седан", price: "от 3 500 000 ₽", delivery: "Доставка 4–6 недель", img: "/car/byd.webp" },
-  { name: "Avatr 11", brand: "Avatr", category: "Электро", country: "Китай", spec: "Запас хода 555 км", detail: "578 л.с. · кроссовер", price: "от 5 400 000 ₽", delivery: "Доставка 4–6 недель", img: "/car/avatr.webp" },
-  { name: "Tank 500", brand: "Tank", category: "Бензин", country: "Китай", spec: "3.0T V6 · 7 мест", detail: "354 л.с. · рамный внедорожник", price: "от 5 900 000 ₽", delivery: "Доставка 5–7 недель", img: "/car/tank.webp" },
-  { name: "Mercedes-Benz GLE", brand: "Mercedes-Benz", category: "Бензин", country: "Германия", spec: "3.0T · полный привод", detail: "381 л.с. · премиум-кроссовер", price: "от 8 900 000 ₽", delivery: "Доставка 6–9 недель", tone: tones.silver },
-  { name: "BMW X5", brand: "BMW", category: "Бензин", country: "Германия", spec: "3.0T · xDrive", detail: "340 л.с. · спорт-внедорожник", price: "от 8 200 000 ₽", delivery: "Доставка 6–9 недель", tone: tones.silver },
-  { name: "Porsche Macan", brand: "Porsche", category: "Бензин", country: "Германия", spec: "2.9T V6 · Sport", detail: "440 л.с. · купе-кроссовер", price: "от 9 500 000 ₽", delivery: "Доставка 7–10 недель", tone: tones.silver },
-  { name: "Toyota Land Cruiser", brand: "Toyota", category: "Бензин", country: "Япония", spec: "3.5T V6 · 8 мест", detail: "415 л.с. · рамный внедорожник", price: "от 9 900 000 ₽", delivery: "Доставка 6–8 недель", tone: tones.olive },
-  { name: "Lexus LM", brand: "Lexus", category: "Гибрид", country: "Япония", spec: "Гибрид · 4 места", detail: "250 л.с. · VIP-минивэн", price: "от 14 500 000 ₽", delivery: "Доставка 7–10 недель", tone: tones.interior },
-  { name: "Kia EV9", brand: "Kia", category: "Электро", country: "Южная Корея", spec: "Запас хода 540 км", detail: "384 л.с. · 7 мест", price: "от 6 400 000 ₽", delivery: "Доставка 6–8 недель", tone: tones.field },
-];
+const CARS: Car[] = CATALOG_CARS.map((c) => {
+  let spec = "";
+  if (c.category === "Электро" && c.rangeKm) {
+    spec = `Запас хода ${c.rangeKm} км`;
+  } else if (c.category === "Гибрид" && c.rangeKm) {
+    spec = `${c.seats} мест · ${c.rangeKm} км`;
+  } else {
+    spec = `${c.fuelType.split(" ")[0]} · ${c.seats} мест`;
+  }
+
+  const detailParts = [`${c.powerHp} л.с.`, `${c.seats} мест`];
+  if (c.slug === "zeekr-x8") detailParts.push("премиум");
+  else if (c.slug === "xiaomi-su7") detailParts.push("0–100 за 2.8 с");
+  else if (c.category === "Гибрид") detailParts.push("полный привод");
+  else detailParts.push(c.bodyType.toLowerCase());
+
+  return {
+    name: c.name,
+    brand: c.brand,
+    category: c.category,
+    country: c.country,
+    spec,
+    detail: detailParts.join(" · "),
+    price: `от ${formatPrice(c.basePrice)}`,
+    delivery: c.delivery,
+    img: c.img,
+    tone: c.tone,
+  };
+});
 
 const TYPES: ("Все" | Category)[] = ["Все", "Электро", "Гибрид", "Бензин"];
 const COUNTRIES: ("Все" | Country)[] = ["Все", "Китай", "Германия", "Япония", "Южная Корея"];

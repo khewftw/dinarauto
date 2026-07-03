@@ -20,12 +20,12 @@ type Car = {
 
 const CARS: Car[] = [
   {
-    name: "Zeekr 8X",
+    name: "Zeekr X8",
     subtitle: "Электрокроссовер для любого бездорожья",
     delivery: "Доставка 4–6 недель",
-    href: "#catalog",
+    href: "/catalog/zeekr-x8",
     bg: "/performance.png",
-    video: "/performance.png",
+    video: "https://www.youtube.com/embed/5F_P5_K9R0U",
     bgPosition: "center",
     tone: tones.desert,
     stats: [
@@ -38,9 +38,9 @@ const CARS: Car[] = [
     name: "Tank 500",
     subtitle: "Рамный внедорожник с запасом хода как у дизеля",
     delivery: "Доставка 5–7 недель",
-    href: "#catalog",
+    href: "/catalog/tank-500",
     bg: "/cta.png",
-    video: "/cta.png",
+    video: "https://www.youtube.com/embed/8w1b88e7Dkw",
     bgPosition: "center 45%",
     tone: tones.field,
     stats: [
@@ -53,9 +53,9 @@ const CARS: Car[] = [
     name: "Avatr 11",
     subtitle: "Технологичный кроссовер с дизайном будущего",
     delivery: "Доставка 4–6 недель",
-    href: "#catalog",
+    href: "/catalog/avatr-11",
     bg: "/car/avatr.webp",
-    video: "/car/avatr.webp",
+    video: "https://www.youtube.com/embed/bN513f_pY8o",
     bgPosition: "center 45%",
     tone: tones.mud,
     stats: [
@@ -68,6 +68,7 @@ const CARS: Car[] = [
 
 export default function Performance() {
   const [index, setIndex] = useState(0);
+  const [activeVideo, setActiveVideo] = useState<string | null>(null);
   const drag = useRef({ active: false, startX: 0, moved: 0 });
   const [dragX, setDragX] = useState(0);
 
@@ -171,7 +172,7 @@ export default function Performance() {
               >
                 {CARS.map((car) => (
                   <div key={car.name} className="w-full shrink-0">
-                    <CarSlide car={car} />
+                    <CarSlide car={car} onPlay={() => setActiveVideo(car.video)} />
                   </div>
                 ))}
               </div>
@@ -179,21 +180,50 @@ export default function Performance() {
           </div>
         </div>
       </div>
+
+      {/* Video Modal Player */}
+      {activeVideo && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setActiveVideo(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden bg-black shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setActiveVideo(null)}
+              aria-label="Закрыть видео"
+              className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 hover:bg-black/70 text-white transition-colors border border-white/10"
+            >
+              ✕
+            </button>
+            <iframe
+              src={`${activeVideo}?autoplay=1`}
+              title="Видеообзор"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
 
-function CarSlide({ car }: { car: Car }) {
+function CarSlide({ car, onPlay }: { car: Car; onPlay: () => void }) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-6 lg:gap-4">
       {/* 1 — video preview */}
-      <a
-        href={car.href}
-        className="group/v relative col-span-2 min-h-[160px] overflow-hidden rounded-xl border border-white/12 lg:col-span-1"
+      <button
+        type="button"
+        onClick={onPlay}
+        className="group/v relative col-span-2 min-h-[160px] overflow-hidden rounded-xl border border-white/12 lg:col-span-1 text-left w-full cursor-pointer"
       >
         <Placeholder
           label={`Видео · ${car.name}`}
-          src={car.video}
+          src={car.bg}
           tone={car.tone}
           hideLabel
           className="absolute inset-0 transition-transform duration-700 group-hover/v:scale-105"
@@ -205,7 +235,7 @@ function CarSlide({ car }: { car: Car }) {
         <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-ink shadow-lg transition-transform duration-300 group-hover/v:scale-110">
           <Play />
         </span>
-      </a>
+      </button>
 
       {/* 2 — model + subtitle + CTA */}
       <div className="col-span-2 flex min-h-[160px] flex-col justify-between rounded-xl border border-white/12 bg-white/[0.06] p-5 backdrop-blur-md">

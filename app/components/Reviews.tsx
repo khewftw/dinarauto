@@ -9,43 +9,52 @@ const REVIEWS = [
   {
     name: "Алексей М.",
     car: "Zeekr X8",
+    slug: "zeekr-x8",
     rating: 5.0,
     quote: "Заказали Zeekr — приехал за 6 недель, всё прозрачно по цене и срокам.",
     thumb: "/3.jpeg",
     tone: tones.mud,
     avatar: "linear-gradient(135deg,#8a6a44,#3e2f1f)",
+    video: "https://www.youtube.com/embed/5F_P5_K9R0U",
   },
   {
     name: "Дмитрий К.",
     car: "Li Auto L9",
+    slug: "li-auto-l9",
     rating: 5.0,
     quote: "Полное сопровождение от подбора до постановки на учёт. Рекомендую.",
     thumb: "/1.png",
     tone: tones.dustBrown,
     avatar: "linear-gradient(135deg,#46523c,#2b2620)",
+    video: "https://www.youtube.com/embed/dQw4w9WgXcQ",
   },
   {
     name: "Сергей В.",
     car: "BYD Han",
+    slug: "byd-han",
     rating: 4.9,
     quote: "Детальный фотоотчёт на каждом этапе — чувствуешь контроль процесса.",
     thumb: "/2.png",
     tone: tones.olive,
     avatar: "linear-gradient(135deg,#5e5a3a,#241d12)",
+    video: "https://www.youtube.com/embed/dQw4w9WgXcQ",
   },
   {
     name: "Игорь П.",
     car: "Avatr 11",
+    slug: "avatr-11",
     rating: 5.0,
     quote: "Помогли с выбором и растаможкой. Машина уже на учёте — всё чётко.",
     thumb: "/performance.png",
     tone: tones.field,
     avatar: "linear-gradient(135deg,#6f5538,#241a11)",
+    video: "https://www.youtube.com/embed/bN513f_pY8o",
   },
 ];
 
 export default function Reviews() {
   const [index, setIndex] = useState(0);
+  const [activeVideo, setActiveVideo] = useState<string | null>(null);
   const drag = useRef({ active: false, startX: 0, moved: 0 });
   const [dragX, setDragX] = useState(0);
 
@@ -114,7 +123,7 @@ export default function Reviews() {
         <div className="mx-auto grid max-w-[900px] grid-cols-2 gap-5 sm:gap-6 lg:max-w-none lg:grid-cols-4">
           {REVIEWS.map((r, idx) => (
             <Reveal key={r.name} delay={idx * 80} className="h-full">
-              <ReviewCard review={r} />
+              <ReviewCard review={r} onPlay={() => setActiveVideo(r.video)} />
             </Reveal>
           ))}
         </div>
@@ -142,18 +151,46 @@ export default function Reviews() {
               className="shrink-0 pr-4"
               style={{ width: "calc(100vw - 40px)" }}
             >
-              <ReviewCard review={r} />
+              <ReviewCard review={r} onPlay={() => setActiveVideo(r.video)} />
             </div>
           ))}
         </div>
       </div>
+
+      {/* Video Modal Player */}
+      {activeVideo && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setActiveVideo(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden bg-black shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setActiveVideo(null)}
+              aria-label="Закрыть видео"
+              className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 hover:bg-black/70 text-white transition-colors border border-white/10"
+            >
+              ✕
+            </button>
+            <iframe
+              src={`${activeVideo}?autoplay=1`}
+              title="Видеоотзыв"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
 
 type Review = (typeof REVIEWS)[number];
 
-function ReviewCard({ review }: { review: Review }) {
+function ReviewCard({ review, onPlay }: { review: Review; onPlay: () => void }) {
   const initial = review.name.trim().charAt(0).toUpperCase();
   return (
     <article className="group w-full">
@@ -172,8 +209,9 @@ function ReviewCard({ review }: { review: Review }) {
         />
         <button
           type="button"
+          onClick={onPlay}
           aria-label={`Смотреть отзыв · ${review.name}`}
-          className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-ink shadow-lg transition-transform duration-300 hover:scale-110"
+          className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-ink shadow-lg transition-transform duration-300 hover:scale-110 cursor-pointer"
         >
           <Play />
         </button>
@@ -184,7 +222,7 @@ function ReviewCard({ review }: { review: Review }) {
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-3.5">
           <p className="text-sm font-semibold text-white">{review.car}</p>
           <a
-            href="#catalog"
+            href={`/catalog/${review.slug}`}
             className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-wider text-ink transition-colors hover:bg-white"
           >
             Подробнее

@@ -11,6 +11,7 @@ import Placeholder from "./Placeholder";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "./icons";
 
 type Car = {
+  slug: string;
   name: string;
   tag: string;
   subtitle: string;
@@ -21,6 +22,7 @@ type Car = {
 
 const CARS: Car[] = [
   {
+    slug: "zeekr-x8",
     name: "Zeekr X8",
     tag: "Электро",
     subtitle:
@@ -30,6 +32,7 @@ const CARS: Car[] = [
     img: "/car/zeekr.webp",
   },
   {
+    slug: "li-auto-l9",
     name: "Li Auto L9",
     tag: "Гибрид",
     subtitle:
@@ -39,6 +42,7 @@ const CARS: Car[] = [
     img: "/car/li.webp",
   },
   {
+    slug: "byd-han",
     name: "BYD Han",
     tag: "Электро",
     subtitle:
@@ -48,6 +52,7 @@ const CARS: Car[] = [
     img: "/car/byd.webp",
   },
   {
+    slug: "avatr-11",
     name: "Avatr 11",
     tag: "Электро",
     subtitle:
@@ -57,6 +62,7 @@ const CARS: Car[] = [
     img: "/car/avatr.webp",
   },
   {
+    slug: "tank-500",
     name: "Tank 500",
     tag: "Бензин",
     subtitle:
@@ -265,7 +271,7 @@ function CarCard({ car, active }: { car: Car; active: boolean }) {
         </div>
 
         <a
-          href="#contact"
+          href={`/catalog/${car.slug}`}
           tabIndex={active ? 0 : -1}
           className="group/cta pointer-events-auto mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[0.72rem] font-semibold uppercase tracking-wider text-ink transition-transform duration-300 hover:scale-[1.03]"
         >

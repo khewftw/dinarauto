@@ -2,30 +2,42 @@ import Logo from "./Logo";
 import { YouTube, Telegram, Instagram, VK } from "./icons";
 
 const SOCIALS = [
-  { icon: YouTube, label: "YouTube" },
-  { icon: Telegram, label: "Telegram" },
-  { icon: Instagram, label: "Instagram" },
-  { icon: VK, label: "VK" },
+  { icon: YouTube, label: "YouTube", href: "https://youtube.com/chinacar" },
+  { icon: Telegram, label: "Telegram", href: "https://t.me/chinacar_ru" },
+  { icon: Instagram, label: "Instagram", href: "https://instagram.com/chinacar_ru" },
+  { icon: VK, label: "VK", href: "https://vk.com/chinacar_ru" },
 ];
 
 const COLUMNS = [
   {
     head: "Адрес",
-    lines: ["г. Москва", "Пресненская наб., 12"],
+    lines: [
+      { text: "г. Москва", href: "" },
+      { text: "Пресненская наб., 12", href: "" }
+    ],
   },
   {
     head: "Контакты",
-    lines: ["info@chinacar.ru", "+7 495 123-45-67"],
+    lines: [
+      { text: "info@chinacar.ru", href: "mailto:info@chinacar.ru" },
+      { text: "+7 495 123-45-67", href: "tel:+74951234567" }
+    ],
   },
   {
     head: "Каталог",
-    lines: ["Электромобили", "Гибриды", "Бензиновые"],
-    links: true,
+    lines: [
+      { text: "Электромобили", href: "/catalog?category=Электро" },
+      { text: "Гибриды", href: "/catalog?category=Гибрид" },
+      { text: "Бензиновые", href: "/catalog?category=Бензин" }
+    ],
   },
   {
     head: "Компания",
-    lines: ["О нас", "Отзывы", "Контакты"],
-    links: true,
+    lines: [
+      { text: "О нас", href: "/#about" },
+      { text: "Отзывы", href: "/#reviews" },
+      { text: "Контакты", href: "/#contact" }
+    ],
   },
 ];
 
@@ -35,10 +47,12 @@ export default function Footer() {
       {/* social row */}
       <div className="container-x">
         <ul className="grid grid-cols-2 divide-white/10 border-b border-white/10 sm:grid-cols-4 sm:divide-x">
-          {SOCIALS.map(({ icon: Icon, label }) => (
+          {SOCIALS.map(({ icon: Icon, label, href }) => (
             <li key={label}>
               <a
-                href="#"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group flex items-center justify-center gap-2 py-5 text-[0.66rem] uppercase tracking-[0.16em] text-white/70 transition-colors hover:text-white"
               >
                 <Icon className="opacity-80 transition-transform duration-300 group-hover:scale-110" />
@@ -68,16 +82,16 @@ export default function Footer() {
               <p className="eyebrow text-white/50">{col.head}</p>
               <ul className="mt-4 space-y-2">
                 {col.lines.map((line) => (
-                  <li key={line}>
-                    {col.links ? (
+                  <li key={line.text}>
+                    {line.href ? (
                       <a
-                        href="#"
+                        href={line.href}
                         className="text-[0.82rem] text-white/75 transition-colors hover:text-white"
                       >
-                        {line}
+                        {line.text}
                       </a>
                     ) : (
-                      <span className="text-[0.82rem] text-white/75">{line}</span>
+                      <span className="text-[0.82rem] text-white/75">{line.text}</span>
                     )}
                   </li>
                 ))}
@@ -94,10 +108,10 @@ export default function Footer() {
             © {new Date().getFullYear()} chinacar. Все права защищены
           </p>
           <div className="flex gap-6">
-            <a href="#" className="text-[0.7rem] text-white/45 transition-colors hover:text-white">
+            <a href="/privacy" className="text-[0.7rem] text-white/45 transition-colors hover:text-white">
               Политика конфиденциальности
             </a>
-            <a href="#" className="text-[0.7rem] text-white/45 transition-colors hover:text-white">
+            <a href="/terms" className="text-[0.7rem] text-white/45 transition-colors hover:text-white">
               Условия использования
             </a>
           </div>

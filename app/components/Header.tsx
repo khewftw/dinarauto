@@ -12,9 +12,9 @@ const NAV = [
 ];
 
 const MESSENGERS = [
-  { icon: Telegram, label: "Telegram", href: "#" },
-  { icon: Instagram, label: "Instagram", href: "#" },
-  { icon: VK, label: "VK", href: "#" },
+  { icon: Telegram, label: "Telegram", href: "https://t.me/chinacar_ru" },
+  { icon: Instagram, label: "Instagram", href: "https://instagram.com/chinacar_ru" },
+  { icon: VK, label: "VK", href: "https://vk.com/chinacar_ru" },
 ];
 
 export default function Header() {
@@ -87,7 +87,7 @@ export default function Header() {
 
         {/* centered logo */}
         <a
-          href="#top"
+          href="/"
           className="absolute left-1/2 -translate-x-1/2"
           aria-label="chinacar — на главную"
         >
@@ -113,7 +113,7 @@ export default function Header() {
             style={{ background: "currentColor", opacity: 0.4 }}
           />
           <a
-            href="#contact"
+            href="/#contact"
             className="flex items-center gap-2 eyebrow opacity-90 hover:opacity-100 transition-opacity border-b border-current pb-0.5"
           >
             <Phone />
@@ -144,7 +144,7 @@ export default function Header() {
             </a>
           ))}
           <a
-            href="#contact"
+            href="/#contact"
             onClick={() => setOpen(false)}
             className="eyebrow flex items-center gap-2 pt-2 text-white/70"
           >

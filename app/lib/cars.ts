@@ -158,11 +158,19 @@ export function buildGallery(car: Car): GalleryItem[] {
     { label: "Детали", objectPosition: "center 70%" },
   ];
   if (car.img) {
-    return ANGLES.map((a) => ({
-      label: `${car.name} · ${a.label}`,
-      src: car.img,
-      objectPosition: a.objectPosition,
-    }));
+    return ANGLES.map((a) => {
+      let src = car.img;
+      if (car.slug === "zeekr-x8" && a.label === "Интерьер") {
+        src = "/car/zeekr_interior.png";
+      } else if (car.slug === "zeekr-x8" && a.label === "Детали") {
+        src = "/car/zeekr_details.png";
+      }
+      return {
+        label: `${car.name} · ${a.label}`,
+        src,
+        objectPosition: a.objectPosition,
+      };
+    });
   }
   const fallbackTones = [
     car.tone ?? tones.silver,
@@ -757,7 +765,7 @@ export const CARS: Car[] = [
     seats: 7,
     topSpeed: 200,
     consumption: "20.2 кВт·ч / 100 км",
-    tone: tones.field,
+    img: "/car/kia.png",
     tagline: "Большой электрический внедорожник на 7 мест",
     description: [
       "Kia EV9 — это семейный электрический внедорожник, который выглядит так, будто приехал из будущего. Рубленые формы, светодиодная графика и просторный салон-трансформер на семь человек.",

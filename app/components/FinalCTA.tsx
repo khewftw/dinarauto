@@ -14,8 +14,36 @@ const SOCIALS = [
 export default function FinalCTA() {
   const [sent, setSent] = useState(false);
 
+  const handlePhoneInput = (e: React.FormEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    let value = input.value.replace(/\D/g, "");
+    if (value.startsWith("7")) value = value.substring(1);
+    if (value.startsWith("8")) value = value.substring(1);
+
+    let formatted = "+7";
+    if (value.length > 0) {
+      formatted += " (" + value.substring(0, 3);
+    }
+    if (value.length > 3) {
+      formatted += ") " + value.substring(3, 6);
+    }
+    if (value.length > 6) {
+      formatted += "-" + value.substring(6, 8);
+    }
+    if (value.length > 8) {
+      formatted += "-" + value.substring(8, 10);
+    }
+    input.value = value.length === 0 ? "" : formatted;
+  };
+
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const phone = String(data.get("phone"));
+    if (phone.length < 18) {
+      alert("Пожалуйста, введите полный номер телефона в формате +7 (XXX) XXX-XX-XX");
+      return;
+    }
     setSent(true);
   };
 
@@ -71,6 +99,7 @@ export default function FinalCTA() {
                   autoComplete="tel"
                   aria-label="Номер телефона"
                   placeholder="+7 (___) ___-__-__"
+                  onInput={handlePhoneInput}
                   className="bg-transparent px-6 py-5 text-sm text-white placeholder:text-white/45 transition-colors focus:bg-white/5 focus:outline-none"
                 />
                 <button

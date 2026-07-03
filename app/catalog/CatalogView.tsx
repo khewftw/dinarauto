@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import CarCard from "../components/CarCard";
 import { ChevronDown } from "../components/icons";
 import {
@@ -179,18 +180,31 @@ function SkeletonCard() {
 
 /* ================================================================== */
 export default function CatalogView({ cars }: { cars: Car[] }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+
+  // Read initial states from URL params or default
+  const initialCategory = (searchParams.get("category") as Category) || "Все";
+  const initialCountry = (searchParams.get("country") as Country) || "Все";
+  const initialBody = (searchParams.get("body") as BodyType) || "Все";
+  const initialBrand = searchParams.get("brand") || "Все";
+  const initialStatus = (searchParams.get("status") as Status) || "Все";
+  const initialQuery = searchParams.get("q") || "";
+  const initialSort = (searchParams.get("sort") as SortKey) || "popular";
+
+  const pMin = searchParams.get("pMin") ? Number(searchParams.get("pMin")) : PRICE_BOUNDS.min;
+  const pMax = searchParams.get("pMax") ? Number(searchParams.get("pMax")) : PRICE_BOUNDS.max;
+
   const [ready, setReady] = useState(false);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<Category | "Все">("Все");
-  const [country, setCountry] = useState<Country | "Все">("Все");
-  const [body, setBody] = useState<BodyType | "Все">("Все");
-  const [brand, setBrand] = useState<string>("Все");
-  const [status, setStatus] = useState<Status | "Все">("Все");
-  const [price, setPrice] = useState<[number, number]>([
-    PRICE_BOUNDS.min,
-    PRICE_BOUNDS.max,
-  ]);
-  const [sort, setSort] = useState<SortKey>("popular");
+  const [query, setQuery] = useState(initialQuery);
+  const [category, setCategory] = useState<Category | "Все">(initialCategory);
+  const [country, setCountry] = useState<Country | "Все">(initialCountry);
+  const [body, setBody] = useState<BodyType | "Все">(initialBody);
+  const [brand, setBrand] = useState<string>(initialBrand);
+  const [status, setStatus] = useState<Status | "Все">(initialStatus);
+  const [price, setPrice] = useState<[number, number]>([pMin, pMax]);
+  const [sort, setSort] = useState<SortKey>(initialSort);
   const [showFilters, setShowFilters] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
@@ -199,6 +213,25 @@ export default function CatalogView({ cars }: { cars: Car[] }) {
     const id = setTimeout(() => setReady(true), 320);
     return () => clearTimeout(id);
   }, []);
+
+  // Update search query params when filter states change
+  useEffect(() => {
+    if (!ready) return;
+
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (category !== "Все") params.set("category", category);
+    if (country !== "Все") params.set("country", country);
+    if (body !== "Все") params.set("body", body);
+    if (brand !== "Все") params.set("brand", brand);
+    if (status !== "Все") params.set("status", status);
+    if (sort !== "popular") params.set("sort", sort);
+    if (price[0] !== PRICE_BOUNDS.min) params.set("pMin", String(price[0]));
+    if (price[1] !== PRICE_BOUNDS.max) params.set("pMax", String(price[1]));
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  }, [query, category, country, body, brand, status, price, sort, pathname, router, ready]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
